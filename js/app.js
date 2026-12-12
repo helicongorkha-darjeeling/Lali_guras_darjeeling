@@ -129,13 +129,69 @@ function topbarState() {
   update();
 }
 
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function hasWebGL() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+  } catch { return false; }
+}
+
+function noWebGL(reason) {
+  if (reason) console.warn('3D scenes are off:', reason);
+  root.classList.add('no-webgl');
+  root.classList.remove('webgl-on');
+}
+
+/** Run start/stop as an element enters and leaves the screen, and when the tab hides. */
+function whileVisible(element, scene) {
+  let onScreen = false;
+  const sync = () => (onScreen && !document.hidden ? scene.start() : scene.stop());
+  new IntersectionObserver((entries) => { onScreen = entries[0].isIntersecting; sync(); }).observe(element);
+  document.addEventListener('visibilitychange', sync);
+}
+
+async function startHero() {
+  const hero = $('.hero');
+  const canvas = $('#hero-canvas');
+  if (!hasWebGL()) return noWebGL('no WebGL');
+  let scene;
+  try {
+    const { initHero } = await import('./hero.js');
+    scene = initHero(canvas, { reducedMotion });
+  } catch (err) {
+    return noWebGL(err && err.message);
+  }
+  root.classList.add('webgl-on');
+  whileVisible(hero, scene);
+
+  let queued = false;
+  const progress = () => {
+    queued = false;
+    const r = hero.getBoundingClientRect();
+    const run = r.height - innerHeight;
+    const p = run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 0;
+    hero.style.setProperty('--p', p.toFixed(4));
+    scene.setScroll(p);
+  };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(progress); } }, { passive: true });
+  addEventListener('resize', progress);
+  progress();
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') scene.setPointer(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1);
+  }, { passive: true });
+}
+
 export async function boot() {
+  if (reducedMotion) root.classList.add('reduce-motion');
   fillBindings();
   renderMenu();
   renderGallery();
   renderIdeas();
   lazyMap();
   topbarState();
+  await startHero();
   root.dataset.ready = '1';
 }
 

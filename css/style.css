@@ -125,7 +125,13 @@ main > section:not(.hero) { padding: clamp(76px, 12vw, 140px) max(var(--gutter),
 main h2 { font-size: clamp(2.3rem, 6.4vw, 3.9rem); line-height: 1.04; margin-bottom: .45em; }
 
 /* Open late */
-.late { background: radial-gradient(120% 62% at 50% 0%, rgba(255, 181, 71, .34), rgba(255, 140, 60, .1) 38%, rgba(255, 181, 71, 0) 64%), var(--ink); }
+.late {
+  background:
+    linear-gradient(180deg, rgba(246, 160, 72, .9) 0, rgba(214, 120, 64, .45) 120px, rgba(140, 70, 70, 0) 320px),
+    radial-gradient(120% 62% at 50% 0%, rgba(255, 181, 71, .3), rgba(255, 140, 60, .08) 40%, rgba(255, 181, 71, 0) 66%),
+    var(--ink);
+}
+.no-webgl .late, .reduce-motion .late { background: radial-gradient(120% 62% at 50% 0%, rgba(255, 181, 71, .22), rgba(255, 181, 71, 0) 60%), var(--ink); }
 .statement { max-width: 17ch; font-size: clamp(2.4rem, 7.4vw, 4.8rem); line-height: 1.02; }
 .lede { max-width: 40ch; font-size: clamp(1.12rem, 2.6vw, 1.4rem); color: var(--mist); }
 .hours { display: flex; flex-wrap: wrap; align-items: center; gap: .35em .7em; margin: 2.2rem 0 0; padding-top: 1.3rem; border-top: 1px solid var(--line); max-width: 640px; color: var(--mist); }

@@ -108,3 +108,55 @@ def test_long_menu_wraps(browser, base_url):
     assert page.evaluate("document.documentElement.scrollWidth") <= 320
     assert page.locator(".menu-empty").is_hidden()
     assert real_errors(errors) == []
+
+
+# ---------- Task 2: hero scene ----------
+
+def canvas_pixels(page, api, selector):
+    """Render one still frame and read the canvas itself (not the overlays on top of it)."""
+    import base64, io
+    from PIL import Image
+    url = page.evaluate(f"""() => {{ const a = window.{api}; a.stop(); a.renderAt(4);
+        return document.querySelector('{selector}').toDataURL('image/png'); }}""")
+    return Image.open(io.BytesIO(base64.b64decode(url.split(",", 1)[1]))).convert("RGB")
+
+
+def spread_and_warmth(im):
+    from PIL import ImageStat
+    sd = ImageStat.Stat(im.convert("L")).stddev[0]
+    px = im.resize((200, 120)).tobytes()
+    warm = sum(1 for i in range(0, len(px), 3) if px[i] > 200 and px[i + 1] > 120 and px[i + 2] < 120)
+    return sd, warm
+
+
+def test_hero_renders(browser, base_url):
+    page, errors = open_page(browser, base_url)
+    page.wait_for_function("window.__hero && window.__hero.ready", timeout=30000)
+    assert page.evaluate("document.documentElement.classList.contains('webgl-on')")
+    sd, warm = spread_and_warmth(canvas_pixels(page, "__hero", "#hero-canvas"))
+    assert sd > 12
+    assert warm >= 3
+    assert real_errors(errors) == []
+
+
+def test_no_webgl_fallback(browser, base_url):
+    page, errors = open_page(browser, base_url, init_script=NO_WEBGL)
+    assert page.evaluate("document.documentElement.classList.contains('no-webgl')")
+    assert page.locator(".hero-fallback").is_visible()
+    assert page.locator(".room-stage").is_hidden()
+    assert real_errors(errors) == []
+
+
+def test_three_load_failure(browser, base_url):
+    page, errors = open_page(browser, base_url, block="/vendor/three")
+    assert page.evaluate("document.documentElement.classList.contains('no-webgl')")
+    assert page.locator(".hero-fallback").is_visible()
+    assert real_errors(errors, allow=("404", "Failed to load")) == []
+
+
+def test_reduced_motion(browser, base_url):
+    page, errors = open_page(browser, base_url, reduced_motion="reduce")
+    page.wait_for_function("window.__hero && window.__hero.ready", timeout=30000)
+    page.wait_for_timeout(400)
+    assert page.evaluate("window.__hero.loopRunning") is False
+    assert real_errors(errors) == []
