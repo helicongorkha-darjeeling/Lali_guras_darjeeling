@@ -1,0 +1,110 @@
+"""Smoke tests for the Lali Guras site. Run: python3 -m pytest tests/smoke.py -q"""
+import functools
+import http.server
+import os
+import socketserver
+import threading
+
+import pytest
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TEL = "tel:+917478028706"
+WA = "https://wa.me/917478028706"
+MAPS = ("https://www.google.com/maps/search/?api=1&query=Lali+Guras+Darjeeling"
+        "&query_place_id=ChIJP0nNmPUv5DkRRXEYFforGbI")
+GL_ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+NO_WEBGL = """
+const g = HTMLCanvasElement.prototype.getContext;
+HTMLCanvasElement.prototype.getContext = function (type, ...a) {
+  return /webgl/.test(type) ? null : g.call(this, type, ...a);
+};
+"""
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+@pytest.fixture(scope="session")
+def base_url():
+    handler = functools.partial(QuietHandler, directory=ROOT)
+    socketserver.ThreadingTCPServer.allow_reuse_address = True
+    httpd = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{httpd.server_address[1]}"
+    httpd.shutdown()
+
+
+@pytest.fixture(scope="session")
+def browser():
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=GL_ARGS)
+        yield b
+        b.close()
+
+
+def open_page(browser, base_url, width=1280, height=800, init_script=None, block=None, **ctx):
+    """Open the site; external requests get an empty 204 so tests stay offline."""
+    context = browser.new_context(viewport={"width": width, "height": height}, **ctx)
+    if init_script:
+        context.add_init_script(init_script)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
+    page.on("console", lambda m: errors.append(f"console: {m.text}") if m.type == "error" else None)
+
+    def router(route):
+        url = route.request.url
+        if block and block in url:
+            return route.fulfill(status=404, body="")
+        if url.startswith(base_url):
+            return route.continue_()
+        return route.fulfill(status=204, body="")
+
+    page.route("**/*", router)
+    page.goto(base_url + "/", wait_until="load")
+    page.wait_for_function("document.documentElement.dataset.ready === '1'", timeout=20000)
+    return page, errors
+
+
+def real_errors(errors, allow=()):
+    return [e for e in errors if not any(a in e for a in allow)]
+
+
+# ---------- Task 1: shell, content, sections ----------
+
+def test_links_and_empty_states(browser, base_url):
+    page, errors = open_page(browser, base_url)
+    assert page.title().startswith("Lali Guras")
+    assert page.locator("a[data-link=tel]").first.get_attribute("href") == TEL
+    assert page.locator("a[data-link=wa]").first.get_attribute("href").startswith(WA)
+    assert page.locator("a[data-link=maps]").first.get_attribute("href") == MAPS
+    assert page.locator("#gallery").is_hidden()
+    assert page.locator(".menu-empty").is_visible()
+    assert page.locator(".idea-card").count() == 6
+    assert real_errors(errors) == []
+
+
+def test_narrow_phone(browser, base_url):
+    page, errors = open_page(browser, base_url, width=320, height=640, is_mobile=True, has_touch=True)
+    assert page.evaluate("document.documentElement.scrollWidth") <= 320
+    heights = page.eval_on_selector_all(".btn", "els => els.filter(e => e.offsetParent).map(e => e.getBoundingClientRect().height)")
+    assert heights and min(heights) >= 44
+    assert real_errors(errors) == []
+
+
+def test_long_menu_wraps(browser, base_url):
+    page, errors = open_page(browser, base_url, width=320, height=640, is_mobile=True)
+    page.evaluate("""async () => {
+      const m = await import('/js/app.js');
+      m.renderMenu(document.querySelector('#menu-list'), [{category: 'Soups', items: [
+        {name: 'Extra-large spicy chicken thukpa with handmade noodles and greens', price: '₹1,240'},
+        {name: 'Veg momo', price: '₹90', veg: true}]}]);
+    }""")
+    right = page.eval_on_selector_all(".menu-price", "els => Math.max(...els.map(e => e.getBoundingClientRect().right))")
+    assert right <= 320
+    assert page.evaluate("document.documentElement.scrollWidth") <= 320
+    assert page.locator(".menu-empty").is_hidden()
+    assert real_errors(errors) == []
