@@ -160,3 +160,26 @@ def test_reduced_motion(browser, base_url):
     page.wait_for_timeout(400)
     assert page.evaluate("window.__hero.loopRunning") is False
     assert real_errors(errors) == []
+
+
+# ---------- Task 3: the new-look room ----------
+
+def test_room_focus(browser, base_url):
+    page, errors = open_page(browser, base_url)
+    page.locator("#new-look").scroll_into_view_if_needed()
+    page.wait_for_function("window.__room && window.__room.ready", timeout=30000)
+    page.locator(".idea-card").nth(2).click()
+    page.wait_for_function("window.__room.focusIndex === 2", timeout=5000)
+    assert page.locator(".idea-card").nth(2).get_attribute("aria-pressed") == "true"
+    sd, _ = spread_and_warmth(canvas_pixels(page, "__room", "#room-canvas"))
+    assert sd > 12
+    assert real_errors(errors) == []
+
+
+def test_idea_picked_before_room_loads(browser, base_url):
+    page, errors = open_page(browser, base_url)
+    page.evaluate("import('/js/app.js').then(m => m.selectIdea(4))")
+    page.locator("#new-look").scroll_into_view_if_needed()
+    page.wait_for_function("window.__room && window.__room.ready", timeout=30000)
+    page.wait_for_function("window.__room.focusIndex === 4", timeout=5000)
+    assert real_errors(errors) == []

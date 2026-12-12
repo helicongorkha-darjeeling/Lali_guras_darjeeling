@@ -33,6 +33,6 @@ export const SITE = {
     { id: 'counter', title: 'Window counter', text: 'A long counter with stools at the window, for solo dinners and watching the street.' },
     { id: 'cozy', title: 'The cozy corner', text: 'A cushioned bench in Dhaka-print fabric, with wool blankets for winter nights.' },
     { id: 'board', title: 'Night-owl board', text: "A chalkboard of tonight's late plates, written up every evening." },
-    { id: 'sign', title: 'A sign that glows', text: 'A warm lit sign, so people walking home late can spot Lali Guras from down the road.' },
+    { id: 'sign', title: 'A sign that glows', text: 'A warm neon sign in the window, so people walking home late can spot Lali Guras from down the road.' },
   ],
 };

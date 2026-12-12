@@ -183,6 +183,27 @@ async function startHero() {
   }, { passive: true });
 }
 
+function startRoomWhenNear() {
+  const stage = $('.room-stage');
+  const canvas = $('#room-canvas');
+  if (!stage || !canvas || root.classList.contains('no-webgl')) return;
+  const io = new IntersectionObserver(async (entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    try {
+      const { initRoom } = await import('./room.js');
+      const room = initRoom(canvas, SITE.ideas, { reducedMotion });
+      ideaState.onFocus = (i) => room.focus(i);
+      if (ideaState.index >= 0) room.focus(ideaState.index);
+      whileVisible(stage, room);
+    } catch (err) {
+      console.warn('3D room is off:', err && err.message);
+      stage.hidden = true;
+    }
+  }, { rootMargin: '400px 0px' });
+  io.observe(stage);
+}
+
 export async function boot() {
   if (reducedMotion) root.classList.add('reduce-motion');
   fillBindings();
@@ -192,6 +213,7 @@ export async function boot() {
   lazyMap();
   topbarState();
   await startHero();
+  startRoomWhenNear();
   root.dataset.ready = '1';
 }
 
