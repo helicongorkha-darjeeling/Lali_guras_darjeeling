@@ -1,5 +1,7 @@
 # Lali Guras
 
+Part of Lali_guras_darjeelong: helping small medium Business in Darjeeling with AI.
+
 The website for Lali Guras, a restaurant on N.C. Goenka Road in Chauk Bazaar, Darjeeling that stays open late.
 
 It's a static site with no build step. Vercel serves the files as they are.
