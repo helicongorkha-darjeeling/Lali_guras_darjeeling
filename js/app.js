@@ -3,6 +3,8 @@ import { SITE } from './content.js';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
+// The site's own folder, so photo paths work wherever the files are hosted.
+const SITE_ROOT = new URL('../', import.meta.url);
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -78,7 +80,7 @@ export function renderGallery(strip = $('#gallery-strip'), photos = SITE.gallery
   for (const p of has ? photos : []) {
     const fig = el('figure', 'shot');
     const img = el('img');
-    img.src = p.src;
+    img.src = new URL(p.src.replace(/^\//, ''), SITE_ROOT).href;
     img.alt = p.alt || '';
     img.loading = 'lazy';
     img.decoding = 'async';
