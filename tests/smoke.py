@@ -183,3 +183,18 @@ def test_idea_picked_before_room_loads(browser, base_url):
     page.wait_for_function("window.__room && window.__room.ready", timeout=30000)
     page.wait_for_function("window.__room.focusIndex === 4", timeout=5000)
     assert real_errors(errors) == []
+
+
+# ---------- Review fix: budget phones ----------
+
+LOW_END = "Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 2 });"
+
+
+def test_low_end_phone_runs_at_30fps(browser, base_url):
+    page, errors = open_page(browser, base_url, width=240, height=160, init_script=LOW_END)
+    page.wait_for_function("window.__hero && window.__hero.loopRunning", timeout=30000)
+    f0 = page.evaluate("window.__hero.frames")
+    page.wait_for_timeout(1500)
+    rendered = page.evaluate("window.__hero.frames") - f0
+    assert 0 < rendered <= 52
+    assert real_errors(errors) == []

@@ -487,14 +487,18 @@ export function initHero(canvas, { reducedMotion = false } = {}) {
 
   let raf = 0;
   const t0 = performance.now() - 4000;
+  let tick = 0;
   const loop = (now) => {
     raf = requestAnimationFrame(loop);
+    if (lowEnd && (++tick & 1)) return; // budget phones: 30 fps is plenty, and kinder to the battery
     renderAt((now - t0) / 1000);
+    api.frames++;
   };
 
   const api = {
     ready: false,
     loopRunning: false,
+    frames: 0,
     renderAt,
     start() {
       if (reducedMotion) { renderAt(lastT); return; }

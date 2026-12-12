@@ -393,7 +393,12 @@ export function initRoom(canvas, ideas, { reducedMotion = false } = {}) {
 
   let raf = 0;
   const t0 = performance.now() - 4000;
-  const loop = (now) => { raf = requestAnimationFrame(loop); renderAt((now - t0) / 1000); };
+  let tick = 0;
+  const loop = (now) => {
+    raf = requestAnimationFrame(loop);
+    if (lowEnd && (++tick & 1)) return;
+    renderAt((now - t0) / 1000);
+  };
 
   const api = {
     ready: false,
