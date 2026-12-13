@@ -19,7 +19,6 @@ export function links(site = SITE) {
     tel: `tel:${site.phone}`,
     wa: wa(site.whatsappText),
     waIdea: wa(site.whatsappIdeaText),
-    waRoom: wa(site.roomsWaText || site.whatsappText),
     photos: site.mapsUrl,
     maps: site.mapsUrl,
   };
@@ -148,7 +147,7 @@ export function renderRooms(container = $('#room-cards'), rooms = SITE.rooms) {
   if (section) section.hidden = !has;
   if (!container) return;
   container.replaceChildren();
-  for (const r of has ? rooms : []) {
+  for (const r of has ? rooms.filter((x) => x.wall || x.photo) : []) {
     const card = el('figure', 'room-card');
     if (r.photo) {
       const img = el('img');
@@ -165,6 +164,29 @@ export function renderRooms(container = $('#room-cards'), rooms = SITE.rooms) {
     card.append(cap);
     container.append(card);
   }
+}
+
+const roomState = { index: 0, onSelect: null };
+
+export function selectRoom(i) {
+  roomState.index = i;
+  $$('.room-tab').forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+  const room = SITE.rooms[i];
+  if (roomState.onSelect && room) roomState.onSelect(room.id);
+}
+
+export function renderRoomTabs(container = $('#room-tabs'), rooms = SITE.rooms) {
+  if (!container) return;
+  container.replaceChildren();
+  (rooms || []).forEach((room, i) => {
+    const b = el('button', 'room-tab');
+    b.type = 'button';
+    b.dataset.room = room.id;
+    b.setAttribute('aria-pressed', String(i === roomState.index));
+    b.append(el('span', 'room-tab-name', room.name), el('span', 'room-tab-note', room.note || ''));
+    b.addEventListener('click', () => selectRoom(i));
+    container.append(b);
+  });
 }
 
 const ideaState = { index: -1, onFocus: null };
@@ -262,7 +284,7 @@ async function startHero() {
 }
 
 function startRoomWhenNear() {
-  const stage = $('.room-stage');
+  const stage = $('.newlook .room-stage');
   const canvas = $('#room-canvas');
   if (!stage || !canvas || root.classList.contains('no-webgl')) return;
   const io = new IntersectionObserver(async (entries) => {
@@ -282,18 +304,58 @@ function startRoomWhenNear() {
   io.observe(stage);
 }
 
+function whenNear(element, init) {
+  if (!element) return;
+  const io = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    init();
+  }, { rootMargin: '400px 0px' });
+  io.observe(element);
+}
+
+function startRealRoomsWhenNear() {
+  if (root.classList.contains('no-webgl')) return;
+  const cafeStage = $('.cafe-stage');
+  const roomsStage = $('.rooms-stage');
+  whenNear(cafeStage, async () => {
+    try {
+      const { initRealRooms } = await import('./realroom.js');
+      const cafe = initRealRooms($('#cafe-canvas'), { rooms: ['cafe'], start: 'cafe', reducedMotion, apiName: '__cafe' });
+      whileVisible(cafeStage, cafe);
+    } catch (err) {
+      console.warn('3D café is off:', err && err.message);
+      cafeStage.hidden = true;
+    }
+  });
+  whenNear(roomsStage, async () => {
+    try {
+      const { initRealRooms } = await import('./realroom.js');
+      const ids = SITE.rooms.map((r) => r.id);
+      const rooms = initRealRooms($('#rooms-canvas'), { rooms: ids, start: ids[roomState.index], reducedMotion, apiName: '__rooms' });
+      roomState.onSelect = (id) => rooms.show(id);
+      whileVisible(roomsStage, rooms);
+    } catch (err) {
+      console.warn('3D rooms are off:', err && err.message);
+      noWebGL();
+    }
+  });
+}
+
 export async function boot() {
   if (reducedMotion) root.classList.add('reduce-motion');
   fillBindings();
   renderFacts();
   renderMenu();
   renderRooms();
+  renderRoomTabs();
   renderGallery();
   renderIdeas();
   lazyMap();
   topbarState();
   await startHero();
   startRoomWhenNear();
+  startRealRoomsWhenNear();
   root.dataset.ready = '1';
 }
 

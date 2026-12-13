@@ -369,3 +369,25 @@ export function smoothstep(a, b, x) {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 }
+
+/** Warm wooden floorboards. */
+export function planksTexture() {
+  const [c, g] = canvas2d(512, 512);
+  const r = rng(3);
+  for (let y = 0; y < 512; y += 32) {
+    for (let x = -(y * 7 % 160); x < 512; x += 160 + Math.floor(r() * 120)) {
+      const l = 40 + Math.floor(r() * 14);
+      g.fillStyle = `hsl(24, 42%, ${l * 0.62}%)`;
+      g.fillRect(x, y, 300, 30);
+      g.fillStyle = 'rgba(40,18,10,.9)';
+      g.fillRect(x, y, 2, 32);
+    }
+    g.fillStyle = 'rgba(40,18,10,.9)';
+    g.fillRect(0, y + 30, 512, 2);
+  }
+  const t = srgb(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2.2, 1.6);
+  return t;
+}
+

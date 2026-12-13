@@ -1,7 +1,7 @@
 // The "new look" room: a cut-away café diorama with every idea in place.
 // Tap an idea and the camera walks over to it; drag to look around.
 import * as THREE from './three.js';
-import { rng, canvas2d, srgb, makeGlow, textTexture, makeLantern, smoothstep } from './lib/kit.js';
+import { rng, canvas2d, srgb, makeGlow, textTexture, makeLantern, smoothstep, planksTexture } from './lib/kit.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -15,26 +15,6 @@ const SPOTS = {
   board: { p: V(3.8, 3.0, 0.4), t: V(4.8, 3.1, -5), glow: V(4.8, 3.1, -4.7), size: 4.5 },
   sign: { p: V(-2.2, 3.8, 3.0), t: V(-6.8, 4.4, -0.6), glow: V(-6.5, 4.45, -0.6), size: 5 },
 };
-
-function planks() {
-  const [c, g] = canvas2d(512, 512);
-  const r = rng(3);
-  for (let y = 0; y < 512; y += 32) {
-    for (let x = -(y * 7 % 160); x < 512; x += 160 + Math.floor(r() * 120)) {
-      const l = 40 + Math.floor(r() * 14);
-      g.fillStyle = `hsl(24, 42%, ${l * 0.62}%)`;
-      g.fillRect(x, y, 300, 30);
-      g.fillStyle = 'rgba(40,18,10,.9)';
-      g.fillRect(x, y, 2, 32);
-    }
-    g.fillStyle = 'rgba(40,18,10,.9)';
-    g.fillRect(0, y + 30, 512, 2);
-  }
-  const t = srgb(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(2.2, 1.6);
-  return t;
-}
 
 function nightView(g, w, h, rand) {
   const sky = g.createLinearGradient(0, 0, 0, h);
@@ -198,7 +178,7 @@ export function initRoom(canvas, ideas, { reducedMotion = false } = {}) {
 
   // the block: floor, two walls, wainscot
   box(15, 1.3, 11, mat('#1B1530'), 0, -0.95, 0);
-  box(14.6, 0.3, 10.6, mat('#FFFFFF', { map: planks() }), 0, -0.15, 0);
+  box(14.6, 0.3, 10.6, mat('#FFFFFF', { map: planksTexture() }), 0, -0.15, 0);
   const plaster = mat('#6A58C4'); // his real walls are purple
   box(14.6, 5.6, 0.3, plaster, 0, 2.8, -5.15);
   box(0.3, 5.6, 10.3, plaster, -7.15, 2.8, 0.15);

@@ -158,7 +158,20 @@ main h2 { font-size: clamp(2.3rem, 6.4vw, 3.9rem); line-height: 1.04; margin-bot
 .veg-mark.is-nonveg::after { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 
 /* Homestay */
-.room-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 14px; margin-top: 28px; }
+.room-cards { display: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 14px; margin-top: 28px; }
+.no-webgl .room-cards { display: grid; }
+.no-webgl .room-tabs { display: none; }
+.cafe-stage { margin-top: 36px; }
+.room-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px; margin-top: 16px; }
+.room-tab {
+  display: grid; gap: 2px; padding: 12px 14px 13px; border-radius: 12px; border: 1px solid var(--line);
+  background: rgba(28, 37, 87, .5); color: var(--snow); font: inherit; text-align: left; cursor: pointer;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.room-tab:hover { border-color: rgba(238, 242, 255, .38); }
+.room-tab[aria-pressed="true"] { border-color: rgba(255, 181, 71, .75); background: rgba(255, 181, 71, .09); }
+.room-tab-name { font-weight: 700; }
+.room-tab-note { color: var(--mist); font-size: .92rem; line-height: 1.35; }
 .room-card { margin: 0; border-radius: 14px; overflow: hidden; background: rgba(28, 37, 87, .5); border: 1px solid var(--line); }
 .room-card svg, .room-card img { display: block; width: 100%; height: auto; aspect-ratio: 10 / 7; object-fit: cover; }
 .room-card figcaption { display: grid; gap: 2px; padding: 12px 14px 14px; }
@@ -188,8 +201,8 @@ main h2 { font-size: clamp(2.3rem, 6.4vw, 3.9rem); line-height: 1.04; margin-bot
   background: radial-gradient(90% 90% at 40% 45%, #3B2B4C 0%, #120E2A 75%);
   box-shadow: inset 0 0 0 1px var(--line);
 }
-#room-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
-#room-canvas:active { cursor: grabbing; }
+.room-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.room-stage canvas:active { cursor: grabbing; }
 .room-hint { position: absolute; left: 14px; bottom: 12px; margin: 0; padding: 4px 11px; border-radius: 999px; font-size: .85rem; color: var(--mist); background: rgba(14, 20, 51, .6); pointer-events: none; }
 .no-webgl .room-stage { display: none; }
 .ideas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; margin-top: 16px; }
@@ -240,7 +253,10 @@ address { font-style: normal; font-size: 1.25rem; line-height: 1.45; max-width: 
   .room-stage { aspect-ratio: 4 / 5; margin-inline: calc(-1 * var(--gutter)); border-radius: 0; box-shadow: none; }
   .ideas { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); margin-inline: calc(-1 * var(--gutter)); padding: 2px var(--gutter) 10px; }
   .idea-card { flex: 0 0 min(80%, 300px); scroll-snap-align: start; }
-  .room-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); margin-inline: calc(-1 * var(--gutter)); padding: 2px var(--gutter) 10px; }
+  .room-tabs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); margin-inline: calc(-1 * var(--gutter)); padding: 2px var(--gutter) 10px; }
+  .room-tab { flex: 0 0 min(62%, 220px); scroll-snap-align: start; }
+  .no-webgl .room-cards { display: flex; }
+  .room-cards { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); margin-inline: calc(-1 * var(--gutter)); padding: 2px var(--gutter) 10px; }
   .room-card { flex: 0 0 min(78%, 280px); scroll-snap-align: start; }
 }
 @media (prefers-reduced-motion: reduce) {

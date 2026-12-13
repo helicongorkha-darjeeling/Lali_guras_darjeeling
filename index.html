@@ -100,6 +100,10 @@
       <h2 id="welcome-title" class="statement">Come in from the cold.</h2>
       <p class="lede">A small, casual café right on N.C. Goenka Road. Pull up a chair with friends, bring the kids, or grab something to take away.</p>
       <ul class="facts" id="facts"></ul>
+      <div class="room-stage cafe-stage">
+        <canvas id="cafe-canvas" role="img" aria-label="3D view of the café at Lali Guras, with purple walls, yellow curtains and blue tablecloths"></canvas>
+        <p class="room-hint" aria-hidden="true">The café in 3D. Drag to look around</p>
+      </div>
     </section>
 
     <section class="menu" id="menu" aria-labelledby="menu-title">
@@ -115,9 +119,13 @@
     <section class="rooms" id="rooms" aria-labelledby="rooms-title">
       <h2 id="rooms-title">Stay with us</h2>
       <p class="lede" data-bind="roomsIntro">Lali Guras also has a small homestay, connected to the café near N.C. Goenka Road.</p>
+      <div class="room-stage rooms-stage">
+        <canvas id="rooms-canvas" role="img" aria-label="3D view of the homestay rooms at Lali Guras"></canvas>
+        <p class="room-hint" aria-hidden="true">Drag to look around</p>
+      </div>
+      <div class="room-tabs" id="room-tabs" role="group" aria-label="Rooms"></div>
       <div class="room-cards" id="room-cards"></div>
       <div class="rooms-actions">
-        <a class="btn btn-gold" data-link="waRoom" href="https://wa.me/917478028706"><svg aria-hidden="true"><use href="#i-chat"/></svg>Ask about a room</a>
         <a class="btn btn-ghost" data-link="photos" href="https://www.google.com/maps/search/?api=1&amp;query=Lali+Guras+Darjeeling&amp;query_place_id=ChIJP0nNmPUv5DkRRXEYFforGbI"><svg aria-hidden="true"><use href="#i-pin"/></svg>See photos on Google Maps</a>
       </div>
     </section>

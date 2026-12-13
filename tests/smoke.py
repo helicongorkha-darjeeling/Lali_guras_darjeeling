@@ -178,7 +178,7 @@ def test_no_webgl_fallback(browser, base_url):
     page, errors = open_page(browser, base_url, init_script=NO_WEBGL)
     assert page.evaluate("document.documentElement.classList.contains('no-webgl')")
     assert page.locator(".hero-fallback").is_visible()
-    assert page.locator(".room-stage").is_hidden()
+    assert page.eval_on_selector_all(".room-stage", "els => els.length === 3 && els.every(e => !e.offsetParent)")
     assert real_errors(errors) == []
 
 
@@ -235,21 +235,50 @@ def test_low_end_phone_runs_at_30fps(browser, base_url):
     assert real_errors(errors) == []
 
 
-# ---------- Homestay rooms ----------
+# ---------- Homestay and café in 3D ----------
 
-def test_rooms_section(browser, base_url):
+def is_purple(im):
+    px = im.resize((120, 70)).tobytes()
+    return sum(1 for i in range(0, len(px), 3) if px[i + 2] > 140 and px[i + 2] > px[i] + 25 and px[i] > px[i + 1] + 10)
+
+
+def test_rooms_section_in_3d(browser, base_url):
     page, errors = open_page(browser, base_url)
-    assert page.locator("#rooms").is_visible()
-    assert page.locator(".room-card").count() == 4
-    assert page.locator(".room-card svg").count() == 4          # drawn rooms until real photos arrive
-    href = page.locator("a[data-link=waRoom]").first.get_attribute("href")
-    assert href.startswith(WA) and "room" in href.lower()
+    assert page.locator("a[data-link=waRoom]").count() == 0           # no booking button
+    assert page.locator(".room-tab").count() == 5
     assert page.locator(".topnav a[href='#rooms']").count() == 1
+    page.locator("#rooms").scroll_into_view_if_needed()
+    page.wait_for_function("window.__rooms && window.__rooms.ready", timeout=30000)
+    page.locator(".room-tab").nth(1).click()
+    page.wait_for_function("window.__rooms.current === 'blue'", timeout=5000)
+    assert page.locator(".room-tab").nth(1).get_attribute("aria-pressed") == "true"
+    sd, _ = spread_and_warmth(canvas_pixels(page, "__rooms", "#rooms-canvas"))
+    assert sd > 12
+    assert page.locator("#room-cards").is_hidden()                     # drawings only without 3D
+    assert real_errors(errors) == []
+
+
+def test_cafe_in_3d(browser, base_url):
+    page, errors = open_page(browser, base_url)
+    page.locator("#welcome").scroll_into_view_if_needed()
+    page.wait_for_function("window.__cafe && window.__cafe.ready", timeout=30000)
+    assert page.evaluate("window.__cafe.current") == "cafe"
+    im = canvas_pixels(page, "__cafe", "#cafe-canvas")
+    assert spread_and_warmth(im)[0] > 12
+    assert is_purple(im) > 40                                          # his purple walls
+    assert real_errors(errors) == []
+
+
+def test_no_webgl_shows_room_drawings(browser, base_url):
+    page, errors = open_page(browser, base_url, init_script=NO_WEBGL)
+    assert page.locator("#room-cards").is_visible()
+    assert page.locator("#room-cards .room-card svg").count() == 4
+    assert page.locator(".room-tabs").is_hidden()
     assert real_errors(errors) == []
 
 
 def test_room_photo_replaces_drawing(browser, base_url):
-    page, errors = open_page(browser, base_url)
+    page, errors = open_page(browser, base_url, init_script=NO_WEBGL)
     page.evaluate("""async () => { const m = await import('/js/app.js');
       m.renderRooms(document.querySelector('#room-cards'), [{ name: 'Pink room', note: 'x', wall: '#E86AA0', photo: 'img/favicon.svg' }]); }""")
     assert page.locator("#room-cards .room-card").count() == 1

@@ -45,14 +45,15 @@ export const SITE = {
   // Photos go in /img/photos/. Example: { src: '/img/photos/front.webp', alt: 'Lali Guras at night', w: 1200, h: 1500 }
   gallery: [],
 
-  // The homestay. When he sends a photo of a room, put it in img/photos/ and add photo: 'img/photos/pink-room.jpg'.
+  // The homestay. Each id is a room built in 3D (js/realroom.js). The colours draw a picture of the room
+  // on phones that can't show 3D; a photo: 'img/photos/pink-room.jpg' replaces that picture.
   roomsIntro: 'Lali Guras also has a small homestay, connected to the café near N.C. Goenka Road: bright rooms, each in its own colour, a shared lounge, and food just steps away.',
-  roomsWaText: "Hi Lali Guras! I'd like to ask about a room.\nDates: \nGuests: ",
   rooms: [
-    { name: 'Pink room', note: 'Pink walls and a sunny yellow quilt', wall: '#E8679E', curtain: '#F7A8C8', quilt: '#F2C230', pillow: '#2F55B8' },
-    { name: 'Blue room', note: 'Blue walls and red cushions', wall: '#3F78D0', curtain: '#9CCAF2', quilt: '#F1EEF4', pillow: '#C8202F' },
-    { name: 'Green room', note: 'Green walls and pink curtains', wall: '#9CC25A', curtain: '#E8679E', quilt: '#D9413A', pillow: '#C8202F' },
-    { name: 'Cream room', note: 'Blue curtains and a patterned rug', wall: '#EDE1CC', curtain: '#4FA3E0', quilt: '#D8285A', pillow: '#C8202F' },
+    { id: 'pink', name: 'Pink room', note: 'Pink walls and a sunny yellow quilt', wall: '#E8679E', curtain: '#F7A8C8', quilt: '#F2C230', pillow: '#2F55B8' },
+    { id: 'blue', name: 'Blue room', note: 'Blue walls and red cushions', wall: '#3F78D0', curtain: '#9CCAF2', quilt: '#F1EEF4', pillow: '#C8202F' },
+    { id: 'green', name: 'Green room', note: 'Green walls and pink curtains', wall: '#9CC25A', curtain: '#E8679E', quilt: '#D9413A', pillow: '#C8202F' },
+    { id: 'cream', name: 'Cream room', note: 'Blue curtains and a patterned rug', wall: '#EDE1CC', curtain: '#4FA3E0', quilt: '#D8285A', pillow: '#C8202F' },
+    { id: 'lounge', name: 'Lounge', note: 'Purple walls, a big sofa and an arched mirror' },
   ],
 
   // The public "new look" ideas. The ids match spots in the 3D room, so keep them.
