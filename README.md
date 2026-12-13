@@ -15,6 +15,7 @@ Open **`js/content.js`**. Everything an owner would want to change is in that fi
 - `menuNote`: the line above the menu
 - `menu`: the dishes from the board at the door. Add a price to any item, e.g. `{ name: 'Chicken rice', price: '₹120', veg: false }`
 - `roomsIntro`, `rooms`: the homestay. Each room is built in 3D in `js/realroom.js` (by its id); phones without 3D see a drawing, or a `photo` if you add one
+- `googleMapsKey`: paste a Google Maps API key (Places API + Maps JavaScript API, restricted to this site) to show his Google Maps photos, each credited to its photographer
 - `gallery`: put photos in `img/photos/` and list them here (e.g. `{ src: '/img/photos/front.webp', alt: 'Lali Guras at night' }`)
 - `ideas`: the "new look" cards. Keep the six ids, because each one matches a spot in the 3D room.
 

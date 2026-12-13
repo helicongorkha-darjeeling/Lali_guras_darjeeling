@@ -89,10 +89,17 @@ export function renderFacts(list = $('#facts'), facts = SITE.facts) {
   list.hidden = !(facts && facts.length);
 }
 
-export function renderGallery(strip = $('#gallery-strip'), photos = SITE.gallery) {
+const galleryState = { own: 0, google: 0 };
+function syncGallery() {
   const section = $('#gallery');
+  if (section) section.hidden = !(galleryState.own || galleryState.google);
+}
+
+export function renderGallery(strip = $('#gallery-strip'), photos = SITE.gallery) {
   const has = Array.isArray(photos) && photos.length > 0;
-  if (section) section.hidden = !has;
+  galleryState.own = has ? photos.length : 0;
+  strip.hidden = !has;
+  syncGallery();
   strip.replaceChildren();
   for (const p of has ? photos : []) {
     const fig = el('figure', 'shot');
@@ -106,6 +113,54 @@ export function renderGallery(strip = $('#gallery-strip'), photos = SITE.gallery
     if (p.caption) fig.append(el('figcaption', null, p.caption));
     strip.append(fig);
   }
+}
+
+function loadMapsScript(key) {
+  if (window.google && window.google.maps && window.google.maps.importLibrary) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    window.__gmReady = resolve;
+    const s = document.createElement('script');
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&loading=async&callback=__gmReady`;
+    s.async = true;
+    s.onerror = () => reject(new Error('Google Maps script failed to load'));
+    document.head.append(s);
+  });
+}
+
+/** His Google Maps photos, served by Google, each credited to the person who took it. */
+export async function loadGooglePhotos(container = $('#google-photos'), { key = SITE.googleMapsKey, placeId = SITE.placeId, max = 12 } = {}) {
+  if (!key || !container) return 0;
+  await loadMapsScript(key);
+  const { Place } = await window.google.maps.importLibrary('places');
+  const place = new Place({ id: placeId });
+  await place.fetchFields({ fields: ['photos'] });
+  const photos = (place.photos || []).slice(0, max);
+  container.replaceChildren(...photos.map((photo) => {
+    const fig = el('figure', 'shot');
+    const img = el('img');
+    img.src = photo.getURI({ maxWidth: 1200 });
+    img.alt = 'Photo of Lali Guras from Google Maps';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    const cap = el('figcaption');
+    const author = (photo.authorAttributions || [])[0];
+    if (author) {
+      const a = el('a', null, author.displayName);
+      a.href = author.uri;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      cap.append('Photo: ', a);
+    }
+    fig.append(img, cap);
+    return fig;
+  }));
+  galleryState.google = photos.length;
+  container.hidden = photos.length === 0;
+  const credit = $('.google-credit');
+  if (credit) credit.hidden = photos.length === 0;
+  syncGallery();
+  return photos.length;
 }
 
 const HEX = /^#[0-9a-f]{3,8}$/i;
@@ -356,6 +411,9 @@ export async function boot() {
   await startHero();
   startRoomWhenNear();
   startRealRoomsWhenNear();
+  if (SITE.googleMapsKey) {
+    whenNear($('#rooms'), () => loadGooglePhotos().catch((err) => console.warn('Google photos are off:', err && err.message)));
+  }
   root.dataset.ready = '1';
 }
 

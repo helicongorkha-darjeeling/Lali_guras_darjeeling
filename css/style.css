@@ -187,6 +187,9 @@ main h2 { font-size: clamp(2.3rem, 6.4vw, 3.9rem); line-height: 1.04; margin-bot
 .shot { flex: 0 0 min(76vw, 360px); margin: 0; scroll-snap-align: start; }
 .shot img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; background: var(--dusk); }
 .shot figcaption { margin-top: 8px; color: var(--mist); font-size: .95rem; }
+.shot figcaption a { color: var(--lantern-soft); }
+#google-photos { margin-top: 6px; }
+.google-credit { margin: 8px 0 0; color: var(--mist); font-size: .9rem; }
 
 /* Story */
 .story-bloom { width: 54px; height: 54px; margin-bottom: 20px; }

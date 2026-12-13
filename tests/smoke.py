@@ -56,7 +56,7 @@ def close_pages():
         _open_contexts.pop().close()
 
 
-def open_page(browser, base_url, width=1280, height=800, init_script=None, block=None, **ctx):
+def open_page(browser, base_url, width=1280, height=800, init_script=None, block=None, routes=None, **ctx):
     """Open the site; external requests get an empty 204 so tests stay offline."""
     context = browser.new_context(viewport={"width": width, "height": height}, **ctx)
     _open_contexts.append(context)
@@ -71,6 +71,9 @@ def open_page(browser, base_url, width=1280, height=800, init_script=None, block
         url = route.request.url
         if block and block in url:
             return route.fulfill(status=404, body="")
+        for part, body in (routes or {}).items():
+            if part in url:
+                return route.fulfill(status=200, body=body, content_type="application/javascript")
         if url.startswith(base_url):
             return route.continue_()
         return route.fulfill(status=204, body="")
@@ -284,4 +287,38 @@ def test_room_photo_replaces_drawing(browser, base_url):
     assert page.locator("#room-cards .room-card").count() == 1
     assert page.locator("#room-cards .room-card img").count() == 1
     assert page.locator("#room-cards .room-card svg").count() == 0
+    assert real_errors(errors) == []
+
+
+# ---------- His real photos, shown through Google's own photo service ----------
+
+GOOGLE_STUB = """
+window.google = { maps: { importLibrary: async () => ({ Place: class {
+  constructor(o) { this.id = o.id; }
+  async fetchFields() { this.photos = [
+    { getURI: () => 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22/>', authorAttributions: [{ displayName: 'Neha Pradhan', uri: 'https://maps.google.com/maps/contrib/1' }] },
+    { getURI: () => 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22/>', authorAttributions: [{ displayName: 'Avik Roy', uri: 'https://maps.google.com/maps/contrib/2' }] },
+  ]; }
+} }) } };
+window.__gmReady && window.__gmReady();
+"""
+
+
+def test_google_photos_show_with_credit(browser, base_url):
+    page, errors = open_page(browser, base_url, routes={"maps.googleapis.com": GOOGLE_STUB})
+    n = page.evaluate("import('/js/app.js').then(m => m.loadGooglePhotos(document.querySelector('#google-photos'), { key: 'TEST', placeId: 'X' }))")
+    assert n == 2
+    assert page.locator("#google-photos img").count() == 2
+    assert page.locator("#google-photos figcaption a").first.inner_text() == "Neha Pradhan"
+    assert page.locator("#gallery").is_visible()
+    assert page.locator(".google-credit").is_visible()
+    assert real_errors(errors) == []
+
+
+def test_no_key_means_no_google_gallery(browser, base_url):
+    page, errors = open_page(browser, base_url)
+    page.locator("#story").scroll_into_view_if_needed()
+    page.wait_for_timeout(500)
+    assert page.evaluate("typeof window.google") == "undefined"
+    assert page.locator("#gallery").is_hidden()
     assert real_errors(errors) == []

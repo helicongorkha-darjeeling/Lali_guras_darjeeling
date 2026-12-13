@@ -42,6 +42,11 @@ export const SITE = {
     ] },
   ],
 
+  // Real photos of the place, shown straight from his Google Maps listing with each photographer
+  // credited (Google allows this through its Places API). Paste a Google Maps API key here to turn them on.
+  googleMapsKey: '',
+  placeId: 'ChIJP0nNmPUv5DkRRXEYFforGbI',
+
   // Photos go in /img/photos/. Example: { src: '/img/photos/front.webp', alt: 'Lali Guras at night', w: 1200, h: 1500 }
   gallery: [],
 
