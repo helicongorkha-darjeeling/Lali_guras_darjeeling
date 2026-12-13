@@ -31,8 +31,8 @@ tourists looking for food at night.
 ## Constraints
 - GitHub: `helicongorkha-darjeeling/lali-guras` (the user creates it; this
   session can push but can't create repos).
-- Vercel: account `apollyon940` (connected here). Its Git connection is the
-  GitHub user apollyon940, so it may not be able to see the repo. If it can't,
+- Hosting: Vercel or GitHub Pages. The Vercel account connected to Claude is
+  linked to a different GitHub user, so it may not see the repo. If it can't,
   deploy by direct upload and load the heavy libraries from jsDelivr.
 - Static site, no build step, so anyone can edit it.
 
