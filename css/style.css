@@ -110,7 +110,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; }
   text-shadow: 0 2px 22px rgba(5, 8, 30, .55);
 }
 .hero-ne { font-family: var(--display); font-size: clamp(1.35rem, 4vw, 2rem); line-height: 1.2; color: var(--lantern); margin: 0 0 .1em; }
-.hero h1 { font-size: clamp(3.8rem, 15vw, 8.6rem); line-height: .9; letter-spacing: -.01em; text-shadow: 0 0 46px rgba(255, 181, 71, .28), 0 2px 22px rgba(5, 8, 30, .6); }
+.hero h1 { font-size: clamp(3.8rem, 11vw, 8.6rem); line-height: .9; letter-spacing: -.01em; text-shadow: 0 0 46px rgba(255, 181, 71, .28), 0 2px 22px rgba(5, 8, 30, .6); }
 .hero-line { margin: .7em 0 0; max-width: 34ch; font-size: clamp(1.1rem, 2.3vw, 1.3rem); line-height: 1.45; color: rgba(238, 242, 255, .9); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; text-shadow: none; }
 .hero-open { display: flex; align-items: center; gap: 10px; margin: 18px 0 0; font-weight: 600; color: var(--lantern-soft); }
