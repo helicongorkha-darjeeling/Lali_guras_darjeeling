@@ -49,27 +49,43 @@ function vegMark(isVeg) {
 export function renderMenu(container = $('#menu-list'), menu = SITE.menu) {
   const empty = $('.menu-empty');
   const has = Array.isArray(menu) && menu.some((c) => c.items && c.items.length);
+  const intro = $('.menu-intro');
   container.replaceChildren();
   container.hidden = !has;
   if (empty) empty.hidden = has;
+  if (intro) intro.hidden = !has || !SITE.menuNote;
   if (!has) return;
   for (const cat of menu) {
     if (!cat.items || !cat.items.length) continue;
     const block = el('section', 'menu-cat');
+    if (cat.items.some((i) => i.price)) block.classList.add('has-prices');
     block.append(el('h3', 'menu-cat-title', cat.category));
     const list = el('ul', 'menu-items');
     for (const item of cat.items) {
       const row = el('li', 'menu-item');
       const name = el('span', 'menu-name');
       if (typeof item.veg === 'boolean') name.append(vegMark(item.veg));
-      name.append(document.createTextNode(item.name));
-      if (item.note) name.append(el('small', 'menu-note', item.note));
-      row.append(name, el('span', 'menu-leader'), el('span', 'menu-price', item.price || ''));
+      const label = el('span', 'menu-label', item.name);
+      if (item.note) label.append(el('small', 'menu-note', item.note));
+      name.append(label);
+      row.append(name);
+      if (item.price) row.append(el('span', 'menu-leader'), el('span', 'menu-price', item.price));
       list.append(row);
     }
     block.append(list);
     container.append(block);
   }
+}
+
+export function renderFacts(list = $('#facts'), facts = SITE.facts) {
+  if (!list) return;
+  list.replaceChildren(...(facts || []).map((f) => {
+    const li = el('li');
+    li.append(el('span', 'lamp'), document.createTextNode(f));
+    li.firstChild.setAttribute('aria-hidden', 'true');
+    return li;
+  }));
+  list.hidden = !(facts && facts.length);
 }
 
 export function renderGallery(strip = $('#gallery-strip'), photos = SITE.gallery) {
@@ -209,6 +225,7 @@ function startRoomWhenNear() {
 export async function boot() {
   if (reducedMotion) root.classList.add('reduce-motion');
   fillBindings();
+  renderFacts();
   renderMenu();
   renderGallery();
   renderIdeas();

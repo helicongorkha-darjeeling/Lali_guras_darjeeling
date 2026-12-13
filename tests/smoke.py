@@ -45,9 +45,21 @@ def browser():
         b.close()
 
 
+_open_contexts = []
+
+
+@pytest.fixture(autouse=True)
+def close_pages():
+    """Each test's pages run live 3D scenes: close them so later tests aren't slowed down."""
+    yield
+    while _open_contexts:
+        _open_contexts.pop().close()
+
+
 def open_page(browser, base_url, width=1280, height=800, init_script=None, block=None, **ctx):
     """Open the site; external requests get an empty 204 so tests stay offline."""
     context = browser.new_context(viewport={"width": width, "height": height}, **ctx)
+    _open_contexts.append(context)
     if init_script:
         context.add_init_script(init_script)
     page = context.new_page()
@@ -75,15 +87,38 @@ def real_errors(errors, allow=()):
 
 # ---------- Task 1: shell, content, sections ----------
 
-def test_links_and_empty_states(browser, base_url):
+def test_links_and_content(browser, base_url):
     page, errors = open_page(browser, base_url)
     assert page.title().startswith("Lali Guras")
     assert page.locator("a[data-link=tel]").first.get_attribute("href") == TEL
     assert page.locator("a[data-link=wa]").first.get_attribute("href").startswith(WA)
     assert page.locator("a[data-link=maps]").first.get_attribute("href") == MAPS
     assert page.locator("#gallery").is_hidden()
-    assert page.locator(".menu-empty").is_visible()
+    assert page.locator(".menu-item").count() >= 20
+    assert page.locator(".menu-empty").is_hidden()
+    assert page.locator(".facts li").count() == 3
     assert page.locator(".idea-card").count() == 6
+    text = page.evaluate("document.body.innerText.toLowerCase() + ' ' + document.title.toLowerCase()")
+    assert "open late" not in text and "open till late" not in text
+    assert real_errors(errors) == []
+
+
+def test_menu_empty_state(browser, base_url):
+    page, errors = open_page(browser, base_url)
+    page.evaluate("import('/js/app.js').then(m => m.renderMenu(document.querySelector('#menu-list'), []))")
+    page.wait_for_function("!document.querySelector('.menu-empty').hidden")
+    assert page.locator(".menu-empty").is_visible()
+    assert page.locator("#menu-list").is_hidden()
+    assert real_errors(errors) == []
+
+
+def test_item_without_price_has_no_leader(browser, base_url):
+    page, errors = open_page(browser, base_url)
+    page.evaluate("""async () => { const m = await import('/js/app.js');
+      m.renderMenu(document.querySelector('#menu-list'), [{category: 'Drinks', items: [{name: 'Coffee'}]}]); }""")
+    assert page.locator("#menu-list .menu-item").count() == 1
+    assert page.locator("#menu-list .menu-leader").count() == 0
+    assert page.locator("#menu-list .menu-price").count() == 0
     assert real_errors(errors) == []
 
 

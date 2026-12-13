@@ -4,7 +4,7 @@
 export const SITE = {
   name: 'Lali Guras',
   nameNe: 'लालीगुराँस',
-  tagline: 'Hot food and warm lights on N.C. Goenka Road, open late into the Darjeeling night.',
+  tagline: 'Coffee, quick bites and hearty plates on N.C. Goenka Road, in the middle of Chauk Bazaar.',
 
   phone: '+917478028706',
   phoneDisplay: '+91 74780 28706',
@@ -16,23 +16,42 @@ export const SITE = {
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Lali+Guras+Darjeeling&query_place_id=ChIJP0nNmPUv5DkRRXEYFforGbI',
   mapsEmbed: 'https://maps.google.com/maps?q=Lali%20Guras%2C%20N.C.%20Goenka%20Rd%2C%20Chauk%20Bazaar%2C%20Darjeeling&z=17&output=embed',
 
-  hoursLabel: 'Open till late',
-  hoursNote: "Call ahead to check tonight's closing time.",
+  // What his Google listing says about the place.
+  facts: ['Dine in or take away', 'Coffee, quick bites and small plates', 'Casual, and good for groups and kids'],
 
-  // Filled in from photos of the menu card. Example:
-  // { category: 'Soups', items: [ { name: 'Chicken thukpa', price: '₹140', veg: false } ] }
-  menu: [],
+  // From the menu board at the door. Add prices when he confirms them, e.g. price: '₹140'.
+  menuNote: 'From the board at the door. Ask what\'s on today, and for prices.',
+  menu: [
+    { category: 'Rice and roti', items: [
+      { name: 'Veg rice', veg: true }, { name: 'Chicken rice', veg: false }, { name: 'Mutton rice', veg: false },
+      { name: 'Fish rice', veg: false }, { name: 'Laccha paratha', veg: true }, { name: 'Alu paratha', veg: true },
+      { name: 'Puri sabji', veg: true }, { name: 'Roti sabji', veg: true },
+    ] },
+    { category: 'Chilly and curry', items: [
+      { name: 'Chicken chilly', veg: false }, { name: 'Mutton chilly', veg: false }, { name: 'Paneer chilly', veg: true },
+      { name: 'Chicken curry', veg: false }, { name: 'Mutton curry', veg: false }, { name: 'Fish curry', veg: false },
+      { name: 'Paneer butter masala', veg: true },
+    ] },
+    { category: 'Quick bites', items: [
+      { name: 'French fries', veg: true }, { name: 'Nuggets', veg: false }, { name: 'Fried fish', veg: false },
+      { name: 'Alu dum', veg: true }, { name: 'Chana', veg: true }, { name: 'Mixed salad', veg: true },
+      { name: 'Maggi or Wai Wai', veg: true },
+    ] },
+    { category: 'Tea and coffee', items: [
+      { name: 'Coffee' }, { name: 'Milk tea' }, { name: 'Black tea' }, { name: 'Green tea' }, { name: 'Cold drinks' },
+    ] },
+  ],
 
   // Photos go in /img/photos/. Example: { src: '/img/photos/front.webp', alt: 'Lali Guras at night', w: 1200, h: 1500 }
   gallery: [],
 
   // The public "new look" ideas. The ids match spots in the 3D room, so keep them.
   ideas: [
-    { id: 'lanterns', title: 'Lantern light', text: 'Warm paper lanterns over every table, so the room glows gold on cold nights.' },
+    { id: 'lanterns', title: 'Lantern light', text: 'Warm paper lanterns over every table, so the purple room glows gold on cold evenings.' },
     { id: 'mural', title: 'The rhododendron wall', text: 'A hand-painted mural of red lali guras and the Kanchenjunga skyline, made for photos.' },
     { id: 'counter', title: 'Window counter', text: 'A long counter with stools at the window, for solo dinners and watching the street.' },
     { id: 'cozy', title: 'The cozy corner', text: 'A cushioned bench in Dhaka-print fabric, with wool blankets for winter nights.' },
-    { id: 'board', title: 'Night-owl board', text: "A chalkboard of tonight's late plates, written up every evening." },
-    { id: 'sign', title: 'A sign that glows', text: 'A warm neon sign in the window, so people walking home late can spot Lali Guras from down the road.' },
+    { id: 'board', title: "Today's board", text: "A chalkboard of today's specials, written up fresh every morning." },
+    { id: 'sign', title: 'A sign that glows', text: 'A warm neon sign in the window, so people walking up the road can spot Lali Guras from far off.' },
   ],
 };

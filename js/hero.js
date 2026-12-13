@@ -120,6 +120,32 @@ function signTexture() {
   }, 1024, 180, '112px "Rozha One"');
 }
 
+
+function menuBoardTexture() {
+  // the white board with a red header that hangs at his door
+  return textTexture((g, w, h) => {
+    g.fillStyle = '#F4F1EA';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#C8202F';
+    g.fillRect(0, 0, w, h * 0.22);
+    g.fillStyle = '#FFFFFF';
+    g.font = '58px "Rozha One", Georgia, serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('LALI', w / 2, h * 0.075);
+    g.fillText('GURAS', w / 2, h * 0.16);
+    g.fillStyle = '#1F2A55';
+    g.fillRect(16, h * 0.25, w - 32, 10);
+    g.fillStyle = 'rgba(30,34,60,.75)';
+    for (let col = 0; col < 2; col++) {
+      for (let r = 0; r < 14; r++) {
+        const x = 22 + col * (w / 2), y = h * 0.3 + r * h * 0.048;
+        g.fillRect(x, y, (w / 2 - 44) * (0.5 + ((r * 7 + col * 3) % 5) / 10), 7);
+      }
+    }
+  }, 256, 448, '58px "Rozha One"');
+}
+
 function makeRestaurant() {
   const b = new THREE.Group();
   const wall = new THREE.MeshLambertMaterial({ color: '#D8C6A8' });
@@ -182,6 +208,13 @@ function makeRestaurant() {
   const sign = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.95, 0.16), [trim, trim, trim, trim, signMat, trim]);
   sign.position.set(0, 3.58, 3.12);
   b.add(sign);
+
+  // the real menu board at the door, on its post
+  const boardMesh = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.6, 0.08), [trim, trim, trim, trim, new THREE.MeshLambertMaterial({ map: menuBoardTexture() }), trim]);
+  boardMesh.position.set(4.85, 2.7, 3.4);
+  boardMesh.rotation.y = -0.22;
+  b.add(boardMesh);
+  box(0.14, 4.0, 0.14, trim, 4.85, 2.0, 3.3);
 
   // chimney
   box(0.6, 1.7, 0.6, stone, 2.6, 8.4, -1.3);

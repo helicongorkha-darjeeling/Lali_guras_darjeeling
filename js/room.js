@@ -112,7 +112,7 @@ function boardTexture() {
     g.globalAlpha = 1;
     g.fillStyle = 'rgba(245,240,230,.92)';
     g.font = '64px "Rozha One", Georgia, serif';
-    g.fillText('Tonight', 40, 88);
+    g.fillText('Today', 40, 88);
     g.strokeStyle = 'rgba(245,240,230,.7)';
     g.lineWidth = 5;
     g.lineCap = 'round';
@@ -199,7 +199,7 @@ export function initRoom(canvas, ideas, { reducedMotion = false } = {}) {
   // the block: floor, two walls, wainscot
   box(15, 1.3, 11, mat('#1B1530'), 0, -0.95, 0);
   box(14.6, 0.3, 10.6, mat('#FFFFFF', { map: planks() }), 0, -0.15, 0);
-  const plaster = mat('#E9D3B4');
+  const plaster = mat('#6A58C4'); // his real walls are purple
   box(14.6, 5.6, 0.3, plaster, 0, 2.8, -5.15);
   box(0.3, 5.6, 10.3, plaster, -7.15, 2.8, 0.15);
   const wood = mat('#6B3A28');
@@ -212,7 +212,7 @@ export function initRoom(canvas, ideas, { reducedMotion = false } = {}) {
   mural.position.set(-0.8, 3.0, -4.98);
   scene.add(mural);
 
-  // night-owl board
+  // today's board
   const board = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.65), new THREE.MeshLambertMaterial({ map: boardTexture() }));
   board.position.set(4.8, 3.1, -4.97);
   scene.add(board);
@@ -225,6 +225,12 @@ export function initRoom(canvas, ideas, { reducedMotion = false } = {}) {
   win.position.set(-6.97, 2.95, -0.6);
   win.rotation.y = Math.PI / 2;
   scene.add(win);
+  const curtain = mat('#F2C230');
+  for (const z of [-3.05, 1.85]) {
+    const c = box(0.08, 2.8, 0.75, curtain, -6.9, 2.95, z);
+    c.rotation.x = 0.03;
+  }
+  box(0.12, 0.35, 5.4, curtain, -6.88, 4.3, -0.6);
   box(0.9, 0.12, 4.8, mat('#7A4A2C'), -6.5, 1.55, -0.6);
   for (const z of [-2.4, 1.2]) box(0.5, 0.08, 0.08, frame, -6.75, 1.4, z);
   const seat = mat('#B3192F');
@@ -246,9 +252,11 @@ export function initRoom(canvas, ideas, { reducedMotion = false } = {}) {
 
   // tables, stools, bowls with steam
   const tableTop = mat('#8A5634');
+  const cloth = mat('#2F55B8'); // blue tablecloths, like his
   const bowls = [];
   for (const [x, z] of [[-2.2, 1.0], [1.4, -1.4], [3.4, 2.4]]) {
     cyl(0.8, 0.8, 0.08, tableTop, x, 1.0, z);
+    cyl(0.84, 0.92, 0.34, cloth, x, 0.9, z);
     cyl(0.07, 0.09, 1.0, metal, x, 0.5, z, 8);
     cyl(0.35, 0.4, 0.05, metal, x, 0.03, z);
     for (let k = 0; k < 3; k++) {
