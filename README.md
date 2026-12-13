@@ -14,6 +14,7 @@ Open **`js/content.js`**. Everything an owner would want to change is in that fi
 - `facts`: the three short lines under "Come in from the cold" (from his Google listing)
 - `menuNote`: the line above the menu
 - `menu`: the dishes from the board at the door. Add a price to any item, e.g. `{ name: 'Chicken rice', price: '₹120', veg: false }`
+- `roomsIntro`, `rooms`: the homestay. Each room shows a drawing in its colours until you give it `photo: 'img/photos/pink-room.jpg'`
 - `gallery`: put photos in `img/photos/` and list them here (e.g. `{ src: '/img/photos/front.webp', alt: 'Lali Guras at night' }`)
 - `ideas`: the "new look" cards. Keep the six ids, because each one matches a spot in the 3D room.
 

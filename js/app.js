@@ -19,6 +19,8 @@ export function links(site = SITE) {
     tel: `tel:${site.phone}`,
     wa: wa(site.whatsappText),
     waIdea: wa(site.whatsappIdeaText),
+    waRoom: wa(site.roomsWaText || site.whatsappText),
+    photos: site.mapsUrl,
     maps: site.mapsUrl,
   };
 }
@@ -104,6 +106,64 @@ export function renderGallery(strip = $('#gallery-strip'), photos = SITE.gallery
     fig.append(img);
     if (p.caption) fig.append(el('figcaption', null, p.caption));
     strip.append(fig);
+  }
+}
+
+const HEX = /^#[0-9a-f]{3,8}$/i;
+const hex = (v, fallback) => (HEX.test(v || '') ? v : fallback);
+
+/** A little drawing of a room in its real colours, used until there's a photo. */
+function roomDrawing(r) {
+  const wall = hex(r.wall, '#7D62BE'), curtain = hex(r.curtain, '#F2C230');
+  const quilt = hex(r.quilt, '#D8285A'), pillow = hex(r.pillow, '#C8202F');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 200 140');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', `Drawing of the ${r.name || 'room'}`);
+  svg.innerHTML = `
+    <rect width="200" height="100" fill="${wall}"/>
+    <rect y="100" width="200" height="40" fill="#8A5634"/>
+    <path d="M0 112h200M0 126h200" stroke="#5E3820" stroke-width="1.5"/>
+    <rect x="122" y="18" width="46" height="40" fill="#1E2758"/>
+    <path d="M122 50l12-14 9 8 10-12 15 18z" fill="#E6ECFF"/>
+    <circle cx="160" cy="26" r="3" fill="#FFF6D8"/>
+    <rect x="112" y="12" width="14" height="56" rx="3" fill="${curtain}"/>
+    <rect x="164" y="12" width="14" height="56" rx="3" fill="${curtain}"/>
+    <rect x="110" y="9" width="70" height="6" rx="2" fill="${curtain}"/>
+    <rect x="22" y="56" width="92" height="30" rx="4" fill="#6B3A28"/>
+    <rect x="16" y="80" width="104" height="14" rx="3" fill="#FAF7F2"/>
+    <rect x="16" y="86" width="104" height="18" rx="3" fill="${quilt}"/>
+    <rect x="26" y="70" width="30" height="11" rx="5" fill="${pillow}"/>
+    <rect x="62" y="70" width="30" height="11" rx="5" fill="${pillow}"/>
+    <rect x="132" y="84" width="20" height="18" rx="2" fill="#6B3A28"/>
+    <circle cx="142" cy="77" r="13" fill="#FFD27A" opacity=".25"/>
+    <circle cx="142" cy="77" r="6" fill="#FFD27A"/>
+    <ellipse cx="68" cy="124" rx="58" ry="8" fill="#fff" opacity=".12"/>`;
+  return svg;
+}
+
+export function renderRooms(container = $('#room-cards'), rooms = SITE.rooms) {
+  const section = $('#rooms');
+  const has = Array.isArray(rooms) && rooms.length > 0;
+  if (section) section.hidden = !has;
+  if (!container) return;
+  container.replaceChildren();
+  for (const r of has ? rooms : []) {
+    const card = el('figure', 'room-card');
+    if (r.photo) {
+      const img = el('img');
+      img.src = new URL(r.photo.replace(/^\//, ''), SITE_ROOT).href;
+      img.alt = `${r.name} at Lali Guras`;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      card.append(img);
+    } else {
+      card.append(roomDrawing(r));
+    }
+    const cap = el('figcaption');
+    cap.append(el('strong', null, r.name), el('span', null, r.note || ''));
+    card.append(cap);
+    container.append(card);
   }
 }
 
@@ -227,6 +287,7 @@ export async function boot() {
   fillBindings();
   renderFacts();
   renderMenu();
+  renderRooms();
   renderGallery();
   renderIdeas();
   lazyMap();

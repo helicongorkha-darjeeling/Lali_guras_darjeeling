@@ -233,3 +233,26 @@ def test_low_end_phone_runs_at_30fps(browser, base_url):
     rendered = page.evaluate("window.__hero.frames") - f0
     assert 0 < rendered <= 52
     assert real_errors(errors) == []
+
+
+# ---------- Homestay rooms ----------
+
+def test_rooms_section(browser, base_url):
+    page, errors = open_page(browser, base_url)
+    assert page.locator("#rooms").is_visible()
+    assert page.locator(".room-card").count() == 4
+    assert page.locator(".room-card svg").count() == 4          # drawn rooms until real photos arrive
+    href = page.locator("a[data-link=waRoom]").first.get_attribute("href")
+    assert href.startswith(WA) and "room" in href.lower()
+    assert page.locator(".topnav a[href='#rooms']").count() == 1
+    assert real_errors(errors) == []
+
+
+def test_room_photo_replaces_drawing(browser, base_url):
+    page, errors = open_page(browser, base_url)
+    page.evaluate("""async () => { const m = await import('/js/app.js');
+      m.renderRooms(document.querySelector('#room-cards'), [{ name: 'Pink room', note: 'x', wall: '#E86AA0', photo: 'img/favicon.svg' }]); }""")
+    assert page.locator("#room-cards .room-card").count() == 1
+    assert page.locator("#room-cards .room-card img").count() == 1
+    assert page.locator("#room-cards .room-card svg").count() == 0
+    assert real_errors(errors) == []
